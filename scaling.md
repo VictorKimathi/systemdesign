@@ -266,3 +266,310 @@ CREATE SNAPSHOT FRROM LEADER
 
 
 
+
+
+
+Multi leader application
+
+
+        Imagine a data centre 
+        DS1 and DS2 
+
+
+        Each data centre has their leader and hteir followers 
+
+        DS1 HAS L1 AND F1 
+
+
+        REGUEST FROM  USER WILL GO TO   LEADER FIRST AND HTE LEADER WILL UPDAE T THE FOLLOWERS 
+
+        AND THEN THE LEADER WILL UPDATE THE OTHER LEADERS  ALTER  AND HTE LEADERS WILL UPDATE THEIR FOLLOWERS 
+
+
+        Leader always communicate with their followers  and other leader nodes 
+        we can perform collborative requests 
+        eg google docs 
+
+                In google docs you add users 
+                each user ahs access to the  google file .
+                Is it possible that hte files each user has   is another    leaders domain and after a change request is made to the leader to update the     file . 
+
+
+                one request will not break a single resource 
+
+                For orders in in an ecommerce  cart to checkout 
+
+                if an order is placed how do we prevent the same order from happening twice 
+
+
+                Each order can have a unique id so that if sent again  it  is blockes
+
+                each order  locks the   inventory and other resources preventing    operations from eing done on the order 
+
+
+
+                What if we had replicaiton in this case such that order goes to one database    that  is multi leavel  eladers    
+
+                and hteohter goes to the other one  . 
+
+                THis wil need intense scronisation of dtabase changes   or we can split the inventory such  that the         database one has half     the inventory and database 2 has the rest half of the inventory 
+
+
+                User wnats to rename 
+                two users
+                each user rename 
+                leader updates the  users 
+
+
+
+                hOW TO REOCNCILE CHANGES WHEN WORKING WIHT TWO DIFFERENT LEADERS 
+
+
+                Lat to write wins 
+
+                eg in google docs 
+
+                the last person to write     changes are  saved as the master changes and all leaders are updated 
+
+
+                2. Replica   with higher id wins 
+
+
+
+                3. In git  merge conflicts 
+
+                  When  user is given the changes and the conflicts nad the user updates it 
+
+
+
+
+LEADERLESS APPLICATION
+
+        uSER 
+        Databases  Nodes
+            D1
+            D2
+            D3
+User makes a request 
+UPDATE d1 ,d2,d3
+then back to user 
+
+problem  
+Dow we wait untill all the db are updated ?
+What if there si snaother user trying to access the same DB?
+
+
+
+QUOREM
+n=3
+r= n/2
+w= n/2
+
+
+When we get an answer from more than half of the nodes  THEN  WE CAN GO ON  T=WTH ANOTHER REQUEST AND HTE REST OF THE OPERATION BECOMES  AN ASC OPERATION 
+
+we will get back hte response 
+
+
+
+Partition
+
+Answers the question
+
+What if the data is so huge that we can not have it in one database 
+What is the time to search is so huge that it affects our performance of hte database 
+
+
+Do partiioning of data 
+
+split data 
+replicte the particion data 
+
+Eg In a prticular node we will stre  100 0000 records and same amount in the ohter record 
+
+
+COnditon for partitioning ususllly is when partitoning hte data 
+--
+If node1 + node2 it should give us the entire     db  reocrds 
+Data should be eqully distributes 
+            Protect the system from geting overloaded or underutilised 
+
+
+            Users keys 
+            user1
+            user2
+            ...
+            100 0000
+
+
+            Partion1
+            userID from 1 to 50000
+
+            partion2 
+
+            50 0000 - 100 000
+
+
+                    What if users are from different regions 
+                            P1 
+                            100 REQUESTS PER SECOND 
+
+                            P2
+                            10 000 REQUESTS PER SECOND
+                            P2 BECOMES HOTSPOT
+                            HOTSPOT LEADES TO NODE FILURE 
+
+
+                            FOR EVERY REQUEST   ATTACH   TO TIMESTAMP 
+
+
+            Partitoning  value based on hash value of key 
+            
+
+
+
+            How to solve issue of hotspot in local DB
+            Products 
+            name
+            color 
+            price
+            material 
+
+            price ususly is ranfe so it can not be an index
+
+            Create indexes based on  color ,name ,material 
+            create a seondary index 
+            So if user queries  to get a product 
+
+
+
+            If user tries to search for a cerain material directl y 
+            we do not go to the hugetable instead we go to index 
+            maintained for material
+            This is how we manag query to find out if we have the data or not  and if we do where is hte data 
+
+
+            This is how we solve in local db and 
+
+
+
+
+    Partion by secondary index 
+      Maintain secondary Index in each partion
+      Cassandra 
+      Elastic search 
+
+
+      Eg
+      in partion 1 
+      we can have index of prodcut car colors 
+
+       eg
+       we can have 
+       blue  and the id 102.22
+       yellow and the id is 103.34
+
+
+       In partion2 
+       grey and the id 105.33
+       black and the id 102.66
+
+       so when we want to adda new prodcut eg silver color 
+       we scan the partion indexes and we see the partion that do not have the product and we add it 
+
+
+        Drawback 
+        If partion does not have any valeie we still ahve to send a rquest to htat system 
+
+        How do we solve thsi 
+
+
+        Having common Global lindex 
+        So instead of having indexes in each system we have common global indexes 
+
+
+        so the index  
+
+        eg
+
+        car
+        color
+        bleu =101 =p1
+        green = 102= p3
+
+        and whenwant to add a new car we chck in the gloab lindexes where to add and then we addd to that partion 
+
+
+
+
+CAP THEOREM
+
+consistiency 
+availabilty
+partion tolerance
+
+captherorem states that we can only provide two of he above 
+
+
+consistency 
+what does it stand for 
+provide latest inforation 
+eg  When user makes an update 
+update has to be doe ina lla partions and only and only then will we update the    user
+    
+
+
+Availability 
+always respond toevery request
+
+
+
+
+Partion tolerance 
+partion -- We need to divide the data 
+Tolrearance  --- 
+
+
+
+
+CA
+Consistenct and AVAILABILTY 
+One database
+Single node
+
+
+CP 
+sonsistency and partion 
+trade off availabilty
+
+
+
+AP
+availabilty 
+two nodes 
+apartion tolearance is wehere one node does not have the  latest data 
+
+
+Cap theorem w e have to do some  tradeoff  to see the data 
+
+
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
